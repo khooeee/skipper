@@ -1,3 +1,4 @@
+import type { AttemptStats } from './attemptStats';
 import type { DatasetSource } from './datasetSource';
 import type { JobStatus } from './jobStatus';
 
@@ -29,4 +30,6 @@ export interface JobSummary {
   inputTokens: number | null;
   outputTokens: number | null;
   costUsd: number | null;
+  /** pass@k and flaky tasks; null when each task was tried once. */
+  attempts: AttemptStats | null;
 }

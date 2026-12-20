@@ -5,6 +5,7 @@ import type { JobSummary } from '../../../shared/jobSummary';
 import { runLabel } from '../../../shared/runLabel';
 import { RunStatusCard } from '../run/RunStatusCard';
 import { useDatasetVersions } from '../run/useDatasetVersions';
+import { PassAtKCell } from './PassAtKCell';
 import { RunVersionCell } from './RunVersionCell';
 
 /** The Harbor Hub name (`org/name`) of a registry dataset, or null. */
@@ -38,7 +39,7 @@ export function DatasetRuns({
         <section className="task-table">
           <table>
             <thead>
-              <tr><th>Model</th><th>Agent</th><th>Version</th><th>Score</th><th>Pass rate</th><th>Tasks</th><th>Status</th><th>Cost</th><th>Started</th><th></th></tr>
+              <tr><th>Model</th><th>Agent</th><th>Version</th><th>Score</th><th>Pass rate</th><th title="Chance at least one of k attempts passes, for runs that tried each task more than once">Pass@k</th><th>Tasks</th><th>Status</th><th>Cost</th><th>Started</th><th></th></tr>
             </thead>
             <tbody>
               {jobs.map((job) => (
@@ -51,6 +52,7 @@ export function DatasetRuns({
                   <RunVersionCell source={job.source} versions={versions} />
                   <td>{job.score}</td>
                   <td>{job.graded > 0 ? `${Math.round((job.passed / job.graded) * 100)}%` : '—'}</td>
+                  <PassAtKCell job={job} />
                   <td>{job.tasks ?? '—'}</td>
                   <td><span className={`badge status-${job.status}`}>{job.status}</span></td>
                   <td>{job.costUsd != null ? `$${job.costUsd.toFixed(2)}` : '—'}</td>
