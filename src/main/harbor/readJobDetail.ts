@@ -1,5 +1,7 @@
 import path from 'node:path';
+import { countTaskPasses } from '../../shared/countTaskPasses';
 import type { JobDetail } from '../../shared/jobDetail';
+import { summarizeAttempts } from '../../shared/summarizeAttempts';
 import type { TrialSummary } from '../../shared/trialSummary';
 import { readJsonFile } from './jsonFile';
 import type { HarborLock } from './jobJson';
@@ -56,6 +58,8 @@ export async function readJobDetail(jobPath: string): Promise<JobDetail> {
 
   return {
     ...summary,
+    // Trial folders know their full task name; the job's stats only know a shortened one.
+    attempts: summarizeAttempts(countTaskPasses(trials.map(({ taskName, reward }) => ({ task: taskName, reward })))),
     trials,
     invocation: list(lock?.invocation).map(String),
     jobLog,

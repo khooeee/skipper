@@ -2,22 +2,23 @@ import path from 'node:path';
 import type { JobStatus } from '../../shared/jobStatus';
 import type { JobSummary } from '../../shared/jobSummary';
 import type { DatasetSource } from '../../shared/datasetSource';
+import { countTaskPasses } from '../../shared/countTaskPasses';
 import { jobsFolder } from '../../shared/jobsFolder';
+import { summarizeAttempts } from '../../shared/summarizeAttempts';
+import { trialNameTask } from '../../shared/trialNameTask';
 import { readJsonFile } from './jsonFile';
-import type { HarborJobConfig, HarborJobResult, HarborLock } from './jobJson';
+import type { HarborEvalStats, HarborJobConfig, HarborJobResult, HarborLock } from './jobJson';
 import { num, text } from './unknown';
 
-function rewardCounts(evals: Record<string, { reward_stats?: { reward?: Record<string, string[]> } }> | undefined): { passed: number; graded: number } {
-  let passed = 0;
-  let graded = 0;
+/** Every graded attempt in the job's stats, with its task and reward. */
+function gradedAttempts(evals: Record<string, HarborEvalStats> | undefined): { task: string; reward: number }[] {
+  const attempts: { task: string; reward: number }[] = [];
   for (const evalStats of Object.values(evals ?? {})) {
     for (const [reward, trials] of Object.entries(evalStats.reward_stats?.reward ?? {})) {
-      const count = Array.isArray(trials) ? trials.length : 0;
-      graded += count;
-      if (Number(reward) >= 1) passed += count;
+      for (const trial of Array.isArray(trials) ? trials : []) attempts.push({ task: trialNameTask(String(trial)), reward: Number(reward) });
     }
   }
-  return { passed, graded };
+  return attempts;
 }
 
 function taskCount(lock: HarborLock | null): number | null {
@@ -58,7 +59,9 @@ export async function summarizeJobDir(jobPath: string): Promise<JobSummary | nul
   const jobsDir = path.dirname(jobPath);
   const stats = result?.stats;
   const evals = stats?.evals;
-  const { passed, graded } = rewardCounts(evals);
+  const attempts = gradedAttempts(evals);
+  const graded = attempts.length;
+  const passed = attempts.filter((attempt) => attempt.reward >= 1).length;
   const failed = Math.max(0, graded - passed);
   const cancelled = num(stats?.n_cancelled_trials) ?? 0;
   const errored = Math.max(0, (num(stats?.n_errored_trials) ?? 0) - cancelled);
@@ -102,5 +105,6 @@ export async function summarizeJobDir(jobPath: string): Promise<JobSummary | nul
     inputTokens: num(stats?.n_input_tokens),
     outputTokens: num(stats?.n_output_tokens),
     costUsd: num(stats?.cost_usd),
+    attempts: summarizeAttempts(countTaskPasses(attempts)),
   };
 }

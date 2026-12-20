@@ -37,6 +37,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/preload.ts` — typed `window.harbor` bridge.
 - `src/shared/groupByDataset.ts`, `src/shared/datasetKey.ts` — which dataset each saved job and live run belongs to.
 - `src/shared/datasetOrigin.ts`, `src/shared/datasetTooltip.ts` — whether a dataset is local or from the registry, and its tooltip text.
+- `src/shared/summarizeAttempts.ts`, `src/shared/countTaskPasses.ts`, `src/shared/passAtK.ts`, `src/shared/isFlaky.ts`, `src/shared/trialNameTask.ts` — pass@1, pass@k, and flaky tasks for runs with several attempts per task. The Runs table reads tasks from trial names in the job's `result.json`, which Harbor cuts to 32 characters; the run page uses each trial's full task name.
 - `src/shared/liveJobStatus.ts` — whether a saved job is running, using the app's own process for it.
 - `src/shared/trainingExamples.ts`, `src/shared/splitByTask.ts`, `src/shared/trainerArgs.ts`, `src/shared/parseTrainingLog.ts` — what the model learns from, which tasks are held back, and the trainer's options and output.
 - `src/shared/trainingApi.ts` — typed `window.training` bridge.
