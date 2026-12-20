@@ -256,6 +256,7 @@ label.checkbox input { width: auto; }
 .form-section legend { padding: 0 6px; color: var(--muted); font-size: 12px; }
 .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .preset-label { color: var(--muted); font-size: 12px; }
+.preset-default { margin-left: 6px; color: var(--muted); font-size: 11px; }
 .preset-name { display: flex; gap: 8px; align-items: center; }
 .preset-name input { width: 180px; }
 .preset-bar .error { flex-basis: 100%; margin: 0; }
