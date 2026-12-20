@@ -252,6 +252,11 @@ label.checkbox input { width: auto; }
 .registry-picked p { margin: 4px 0 0; font-size: 12px; }
 .registry-picked button { flex: none; }
 .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.preset-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.preset-label { color: var(--muted); font-size: 12px; }
+.preset-name { display: flex; gap: 8px; align-items: center; }
+.preset-name input { width: 180px; }
+.preset-bar .error { flex-basis: 100%; margin: 0; }
 .advanced summary { cursor: pointer; color: var(--muted); font-size: 12px; }
 .advanced label { margin: 10px 0 8px; }
 .recent-runs { display: grid; gap: 10px; }

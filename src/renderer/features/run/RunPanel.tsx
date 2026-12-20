@@ -5,7 +5,9 @@ import { datasetSlug } from '../../../shared/datasetSlug';
 import { defaultRunTarget } from '../../../shared/defaultRunTarget';
 import type { RunPreset } from '../../../shared/runPreset';
 import type { RunRequest } from '../../../shared/runRequest';
+import type { SavedRunPreset } from '../../../shared/savedRunPreset';
 import { FilterSelect } from './FilterSelect';
+import { RunPresetBar } from './RunPresetBar';
 import { RunTargetFields } from './RunTargetFields';
 import { HARBOR_AGENTS } from './harborAgents';
 
@@ -15,12 +17,17 @@ const AGENT_OPTIONS = HARBOR_AGENTS.map((name) => ({ value: name, label: name })
 export function RunPanel({
   group,
   preset,
+  savedPresets,
+  onSavePresets,
   onStart,
 }: {
   /** The dataset to run, or null to choose one in the form. */
   group: DatasetGroup | null;
   /** Model settings to start with instead of the usual ones. */
   preset?: RunPreset;
+  /** Presets the user saved, shown as buttons that fill in the model settings. */
+  savedPresets: SavedRunPreset[];
+  onSavePresets: (presets: SavedRunPreset[]) => Promise<void>;
   onStart: (request: RunRequest) => Promise<void>;
 }) {
   const [paths, setPaths] = useState<AppPaths | null>(null);
@@ -73,6 +80,13 @@ export function RunPanel({
     setConcurrency('1');
   };
 
+  const loadPreset = (picked: RunPreset) => {
+    setAgent(picked.agent);
+    setModel(picked.model);
+    setApiBase(picked.apiBase);
+    setModelInfo(picked.modelInfo);
+  };
+
   const pickJobsDir = async () => {
     const picked = await window.harbor.pickFolder(jobsDir || paths?.datasetsRoot);
     if (picked) {
@@ -123,6 +137,13 @@ export function RunPanel({
       </header>
       <div className="run-form">
         <RunTargetFields target={target} fixed={fixed} onChange={setTarget} />
+        <RunPresetBar
+          saved={savedPresets}
+          current={{ agent, model, apiBase, modelInfo }}
+          onLoadLocal={loadLocalPreset}
+          onLoad={loadPreset}
+          onSave={onSavePresets}
+        />
         <div className="field-row">
           <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
           <label title="More attempts give a steadier score, and more examples to train a model on.">Attempts per task<input value={attempts} onChange={(event) => setAttempts(event.target.value)} /></label>
@@ -142,7 +163,6 @@ export function RunPanel({
           <button onClick={pickJobsDir}>Choose…</button>
         </details>
         <div className="form-actions">
-          <button onClick={loadLocalPreset}>Local qwen4-35b preset</button>
           <button className="primary" disabled={busy} onClick={() => void submit()}>{busy ? 'Starting…' : 'Start run'}</button>
         </div>
         {error && <p className="error">{error}</p>}

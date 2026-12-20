@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { parseRunPresets } from '../shared/parseRunPresets';
 import type { AppSettings, Theme } from '../shared/settings';
 import { validHost } from '../shared/trainingTarget';
 import { settingsPath } from './paths';
 
-const DEFAULT_SETTINGS: AppSettings = { jobDirs: [], remoteMachines: [], theme: 'dark' };
+const DEFAULT_SETTINGS: AppSettings = { jobDirs: [], remoteMachines: [], runPresets: [], theme: 'dark' };
 
 export function readThemeSync(): Theme {
   try {
@@ -27,6 +28,7 @@ export class SettingsStore {
 
   async update(patch: Partial<AppSettings>): Promise<AppSettings> {
     if (patch.remoteMachines && !patch.remoteMachines.every(validHost)) throw new Error('Invalid SSH host.');
+    if (patch.runPresets) patch = { ...patch, runPresets: parseRunPresets(patch.runPresets) };
     this.settings = { ...(await this.get()), ...patch };
     await this.save();
     return this.settings;
@@ -39,6 +41,7 @@ export class SettingsStore {
       this.settings = {
         remoteMachines: Array.isArray(parsed.remoteMachines) ? parsed.remoteMachines.filter(validHost) : [],
         jobDirs: Array.isArray(parsed.jobDirs) ? parsed.jobDirs.filter((dir): dir is string => typeof dir === 'string') : [],
+        runPresets: parseRunPresets(parsed.runPresets),
         theme: parsed.theme === 'light' ? 'light' : 'dark',
       };
     } catch {

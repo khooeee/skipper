@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { DatasetSummary } from '../shared/dataset';
 import type { JobSummary } from '../shared/jobSummary';
 import type { RunState } from '../shared/runState';
+import type { SavedRunPreset } from '../shared/savedRunPreset';
 import type { AppSettings } from '../shared/settings';
 import type { AppPaths } from '../shared/appPaths';
 
@@ -10,6 +11,7 @@ export function useHarborData() {
   const [settings, setSettings] = useState<AppSettings>(() => ({
     jobDirs: [],
     remoteMachines: [],
+    runPresets: [],
     theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
   }));
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
@@ -78,5 +80,9 @@ export function useHarborData() {
     setSettings(await window.harbor.updateSettings({ remoteMachines }));
   };
 
-  return { settings, saveMachines, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme };
+  const saveRunPresets = async (runPresets: SavedRunPreset[]) => {
+    setSettings(await window.harbor.updateSettings({ runPresets }));
+  };
+
+  return { settings, saveMachines, saveRunPresets, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme };
 }
