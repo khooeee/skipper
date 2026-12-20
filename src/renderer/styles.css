@@ -273,7 +273,8 @@ label.checkbox input { width: auto; }
 .dataset-path { font-size: 12px; word-break: break-all; }
 .dataset-tasks tbody tr { cursor: default; }
 .dataset-tasks tbody tr.openable { cursor: pointer; }
-.row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.row-actions { text-align: right; white-space: nowrap; }
+.row-actions button + button { margin-left: 6px; }
 .row-actions button { padding: 3px 8px; font-size: 12px; }
 .cli-result { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
 .cli-result.ok { border-color: var(--pass); }
