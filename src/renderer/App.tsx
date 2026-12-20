@@ -30,7 +30,7 @@ import type { DatasetTab } from './view';
 export function App() {
   const [machinesOpen, setMachinesOpen] = useState(false);
   const openMachines = () => setMachinesOpen(true);
-  const { settings, saveMachines, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
+  const { settings, saveMachines, saveRunPresets, datasets, jobs, runs, paths, loaded, refreshKey, refresh, toggleTheme } = useHarborData();
   const groups = useMemo(() => groupByDataset(datasets, jobs, runs), [datasets, jobs, runs]);
   const { trainings, served, changes } = useTrainings();
   const [sidebarWidth, setSidebarWidth] = useSidebarWidth();
@@ -99,6 +99,8 @@ export function App() {
           key={`${view.key}\n${view.preset?.model}`}
           group={group ?? null}
           preset={view.preset}
+          savedPresets={settings.runPresets}
+          onSavePresets={saveRunPresets}
           onStart={startRun}
         />
       );

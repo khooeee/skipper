@@ -49,7 +49,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/history/`, `src/shared/pageHistory.ts` — back and forward buttons above every page, their shortcuts, and the list of visited pages. Open pages with `visit` so Back can return.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
-- `src/renderer/features/run/` — run form, its dataset version picker, and run status cards.
+- `src/renderer/features/run/` — run form, its preset buttons (`RunPresetBar.tsx`; saved presets live in settings as `runPresets`), its dataset version picker, and run status cards.
 - `src/renderer/features/training/` — new training page (SFT or RLVR), training page with its loss or reward chart, and testing the result. The sidebar list is `features/sidebar/TrainingList.tsx`.
 - `src/renderer/features/chat/` — the Chats list and model picker on a training, the conversation page and its styles.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
