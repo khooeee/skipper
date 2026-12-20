@@ -11,7 +11,6 @@ import { RunPresetBar } from './RunPresetBar';
 import { RunTargetFields } from './RunTargetFields';
 import { HARBOR_AGENTS } from './harborAgents';
 
-const MODEL_INFO = '{"max_input_tokens":57344,"max_output_tokens":8192,"input_cost_per_token":0,"output_cost_per_token":0}';
 const AGENT_OPTIONS = HARBOR_AGENTS.map((name) => ({ value: name, label: name }));
 
 export function RunPanel({
@@ -39,10 +38,10 @@ export function RunPanel({
   const [attempts, setAttempts] = useState('1');
   const [concurrency, setConcurrency] = useState('1');
   const [agent, setAgent] = useState(preset?.agent ?? 'terminus-2');
-  const [model, setModel] = useState(preset?.model ?? 'openai/qwen4-35b');
-  const [apiBase, setApiBase] = useState(preset?.apiBase ?? 'http://localhost:9931/v1');
+  const [model, setModel] = useState(preset?.model ?? '');
+  const [apiBase, setApiBase] = useState(preset?.apiBase ?? '');
   const [apiKey, setApiKey] = useState('dummy');
-  const [modelInfo, setModelInfo] = useState(preset?.modelInfo ?? MODEL_INFO);
+  const [modelInfo, setModelInfo] = useState(preset?.modelInfo ?? '');
   const [dockerPlatform, setDockerPlatform] = useState(true);
   const [jobsDir, setJobsDir] = useState('');
   const [jobsDirTouched, setJobsDirTouched] = useState(false);
@@ -69,16 +68,6 @@ export function RunPanel({
   useEffect(() => {
     if (!jobsDirTouched) setJobsDir(suggestedJobsDir);
   }, [suggestedJobsDir, jobsDirTouched]);
-
-  const loadLocalPreset = () => {
-    setAgent('terminus-2');
-    setModel('openai/qwen4-35b');
-    setApiBase('http://localhost:9931/v1');
-    setApiKey('dummy');
-    setModelInfo(MODEL_INFO);
-    setDockerPlatform(true);
-    setConcurrency('1');
-  };
 
   const loadPreset = (picked: RunPreset) => {
     setAgent(picked.agent);
@@ -137,26 +126,33 @@ export function RunPanel({
       </header>
       <div className="run-form">
         <RunTargetFields target={target} fixed={fixed} onChange={setTarget} />
-        <RunPresetBar
-          saved={savedPresets}
-          current={{ agent, model, apiBase, modelInfo }}
-          onLoadLocal={loadLocalPreset}
-          onLoad={loadPreset}
-          onSave={onSavePresets}
-        />
-        <div className="field-row">
-          <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
-          <label title="More attempts give a steadier score, and more examples to train a model on.">Attempts per task<input value={attempts} onChange={(event) => setAttempts(event.target.value)} /></label>
-          <label>Concurrency<input value={concurrency} onChange={(event) => setConcurrency(event.target.value)} /></label>
-          <FilterSelect label="Agent" filterLabel="Filter agents" options={AGENT_OPTIONS} value={agent} onChange={setAgent} />
-          <label>Model<input value={model} onChange={(event) => setModel(event.target.value)} /></label>
-        </div>
-        <div className="field-row">
-          <label>API base<input value={apiBase} onChange={(event) => setApiBase(event.target.value)} /></label>
-          <label>API key<input value={apiKey} onChange={(event) => setApiKey(event.target.value)} /></label>
-          <label className="checkbox"><input type="checkbox" checked={dockerPlatform} onChange={(event) => setDockerPlatform(event.target.checked)} /> linux/amd64 Docker</label>
-        </div>
-        <label>model_info<textarea value={modelInfo} onChange={(event) => setModelInfo(event.target.value)} rows={3} /></label>
+        <fieldset className="form-section">
+          <legend>Agent and model</legend>
+          <RunPresetBar
+            saved={savedPresets}
+            current={{ agent, model, apiBase, modelInfo }}
+            onLoad={loadPreset}
+            onSave={onSavePresets}
+          />
+          <div className="field-row">
+            <FilterSelect label="Agent" filterLabel="Filter agents" options={AGENT_OPTIONS} value={agent} onChange={setAgent} />
+            <label>Model<input value={model} onChange={(event) => setModel(event.target.value)} /></label>
+          </div>
+          <div className="field-row">
+            <label>API base<input value={apiBase} onChange={(event) => setApiBase(event.target.value)} /></label>
+            <label>API key<input value={apiKey} onChange={(event) => setApiKey(event.target.value)} /></label>
+          </div>
+          <label>model_info<textarea value={modelInfo} onChange={(event) => setModelInfo(event.target.value)} rows={3} /></label>
+        </fieldset>
+        <fieldset className="form-section">
+          <legend>Run</legend>
+          <div className="field-row">
+            <label>Max tasks (blank = all)<input value={taskLimit} onChange={(event) => setTaskLimit(event.target.value)} placeholder="all" /></label>
+            <label title="More attempts give a steadier score, and more examples to train a model on.">Attempts per task<input value={attempts} onChange={(event) => setAttempts(event.target.value)} /></label>
+            <label>Concurrency<input value={concurrency} onChange={(event) => setConcurrency(event.target.value)} /></label>
+            <label className="checkbox"><input type="checkbox" checked={dockerPlatform} onChange={(event) => setDockerPlatform(event.target.checked)} /> linux/amd64 Docker</label>
+          </div>
+        </fieldset>
         <details className="advanced">
           <summary>Advanced</summary>
           <label>Jobs directory<input value={jobsDir} onChange={(event) => { setJobsDir(event.target.value); setJobsDirTouched(true); }} /></label>

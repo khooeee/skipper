@@ -8,18 +8,16 @@ import { useContextMenu } from '../../useContextMenu';
 
 type Naming = { kind: 'new' } | { kind: 'rename'; from: string };
 
-/** Preset buttons on the New run form: the built-in local one, the user's saved ones, and saving the form as a new one. */
+/** Preset buttons on the New run form: the user's saved ones, and saving the form as a new one. */
 export function RunPresetBar({
   saved,
   current,
-  onLoadLocal,
   onLoad,
   onSave,
 }: {
   saved: SavedRunPreset[];
   /** The form's model settings, which a new or updated preset stores. */
   current: RunPreset;
-  onLoadLocal: () => void;
   onLoad: (preset: RunPreset) => void;
   onSave: (presets: SavedRunPreset[]) => Promise<void>;
 }) {
@@ -72,7 +70,6 @@ export function RunPresetBar({
   return (
     <div className="preset-bar">
       <span className="preset-label">Presets</span>
-      <button onClick={onLoadLocal}>Local qwen4-35b</button>
       {saved.map((preset) => (
         <button
           key={preset.name}
