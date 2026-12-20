@@ -22,7 +22,7 @@ export function RunPanel({
 }: {
   /** The dataset to run, or null to choose one in the form. */
   group: DatasetGroup | null;
-  /** Model settings to start with instead of the usual ones. */
+  /** Model settings to start with instead of the default preset's. */
   preset?: RunPreset;
   /** Presets the user saved, shown as buttons that fill in the model settings. */
   savedPresets: SavedRunPreset[];
@@ -37,11 +37,12 @@ export function RunPanel({
   const [taskLimit, setTaskLimit] = useState('');
   const [attempts, setAttempts] = useState('1');
   const [concurrency, setConcurrency] = useState('1');
-  const [agent, setAgent] = useState(preset?.agent ?? 'terminus-2');
-  const [model, setModel] = useState(preset?.model ?? '');
-  const [apiBase, setApiBase] = useState(preset?.apiBase ?? '');
+  const [start] = useState(() => preset ?? savedPresets.find((saved) => saved.isDefault));
+  const [agent, setAgent] = useState(start?.agent ?? 'terminus-2');
+  const [model, setModel] = useState(start?.model ?? '');
+  const [apiBase, setApiBase] = useState(start?.apiBase ?? '');
   const [apiKey, setApiKey] = useState('dummy');
-  const [modelInfo, setModelInfo] = useState(preset?.modelInfo ?? '');
+  const [modelInfo, setModelInfo] = useState(start?.modelInfo ?? '');
   const [dockerPlatform, setDockerPlatform] = useState(true);
   const [jobsDir, setJobsDir] = useState('');
   const [jobsDirTouched, setJobsDirTouched] = useState(false);

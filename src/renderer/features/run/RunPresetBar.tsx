@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { renameRunPreset } from '../../../shared/renameRunPreset';
 import type { RunPreset } from '../../../shared/runPreset';
 import { saveRunPreset } from '../../../shared/saveRunPreset';
+import { setDefaultRunPreset } from '../../../shared/setDefaultRunPreset';
 import type { SavedRunPreset } from '../../../shared/savedRunPreset';
 import { ContextMenu } from '../../ContextMenu';
 import { useContextMenu } from '../../useContextMenu';
@@ -60,6 +61,9 @@ export function RunPresetBar({
 
   const menuItems = (preset: SavedRunPreset) => [
     { label: 'Update with current settings', onSelect: () => void persist(storeCurrent(preset.name)) },
+    preset.isDefault
+      ? { label: 'Remove as default', onSelect: () => void persist(() => setDefaultRunPreset(saved, null)) }
+      : { label: 'Set as default', onSelect: () => void persist(() => setDefaultRunPreset(saved, preset.name)) },
     { label: 'Rename…', onSelect: () => startNaming({ kind: 'rename', from: preset.name }, preset.name) },
     { label: 'Delete', danger: true, onSelect: () => void persist(() => saved.filter((p) => p.name !== preset.name)) },
   ];
@@ -73,11 +77,12 @@ export function RunPresetBar({
       {saved.map((preset) => (
         <button
           key={preset.name}
-          title={`${preset.model} at ${preset.apiBase}\nRight-click to update, rename, or delete.`}
+          title={`${preset.model} at ${preset.apiBase}${preset.isDefault ? '\nNew runs start with this preset.' : ''}\nRight-click to update, rename, or delete.`}
           onClick={() => onLoad(preset)}
           onContextMenu={(event) => openMenu(event, menuItems(preset))}
         >
           {preset.name}
+          {preset.isDefault && <span className="preset-default">default</span>}
         </button>
       ))}
       {naming ? (
