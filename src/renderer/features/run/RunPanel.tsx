@@ -7,6 +7,7 @@ import type { RunPreset } from '../../../shared/runPreset';
 import type { RunRequest } from '../../../shared/runRequest';
 import type { SavedRunPreset } from '../../../shared/savedRunPreset';
 import { FilterSelect } from './FilterSelect';
+import { RunActions, type RunPhase } from './RunActions';
 import { RunPresetBar } from './RunPresetBar';
 import { RunTargetFields } from './RunTargetFields';
 import { HARBOR_AGENTS } from './harborAgents';
@@ -46,7 +47,8 @@ export function RunPanel({
   const [dockerPlatform, setDockerPlatform] = useState(true);
   const [jobsDir, setJobsDir] = useState('');
   const [jobsDirTouched, setJobsDirTouched] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<RunPhase>('idle');
+  const [problems, setProblems] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -85,8 +87,9 @@ export function RunPanel({
     }
   };
 
-  const submit = async () => {
+  const submit = async (skipCheck: boolean) => {
     setError(null);
+    setProblems([]);
     if (mode === 'dataset' && !dataset.trim()) return setError('Choose a dataset.');
     if (mode === 'path' && !taskPath.trim()) return setError('Task path is required.');
     if (!jobsDir.trim()) return setError('Jobs directory is required.');
@@ -110,13 +113,18 @@ export function RunPanel({
       dockerPlatform,
       jobsDir: jobsDir.trim(),
     };
-    setBusy(true);
     try {
+      if (!skipCheck) {
+        setPhase('checking');
+        const found = await window.harbor.checkRun(request);
+        if (found.length > 0) return setProblems(found);
+      }
+      setPhase('starting');
       await onStart(request);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setBusy(false);
+      setPhase('idle');
     }
   };
 
@@ -159,9 +167,7 @@ export function RunPanel({
           <label>Jobs directory<input value={jobsDir} onChange={(event) => { setJobsDir(event.target.value); setJobsDirTouched(true); }} /></label>
           <button onClick={pickJobsDir}>Choose…</button>
         </details>
-        <div className="form-actions">
-          <button className="primary" disabled={busy} onClick={() => void submit()}>{busy ? 'Starting…' : 'Start run'}</button>
-        </div>
+        <RunActions phase={phase} problems={problems} onStart={(skipCheck) => void submit(skipCheck)} />
         {error && <p className="error">{error}</p>}
       </div>
     </div>
