@@ -252,6 +252,9 @@ label.checkbox input { width: auto; }
 .registry-picked p { margin: 4px 0 0; font-size: 12px; }
 .registry-picked button { flex: none; }
 .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.run-problems { border: 1px solid var(--warn); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+.run-problems strong { color: var(--warn); }
+.run-problems ul { margin: 6px 0 0; padding-left: 18px; white-space: pre-line; }
 .form-section { margin: 0; min-width: 0; border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: grid; gap: 12px; }
 .form-section legend { padding: 0 6px; color: var(--muted); font-size: 12px; }
 .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

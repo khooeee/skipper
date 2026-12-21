@@ -36,7 +36,7 @@ npm start
 The app keeps its data in `~/skipper`, whether you install it or run `npm start`. It discovers Harbor jobs there under `datasets/*/jobs/`, and can add external jobs folders. The sidebar lists each dataset with its runs inside.
 
 - **+** in the sidebar header creates a local dataset with `harbor init`, or runs one from the registry. Search Harbor Hub's public datasets there, or type any name `harbor run -d` accepts.
-- **New run** on a dataset launches `harbor run`. Registry datasets let you pick a published version. Open an incomplete run to resume it with `harbor jobs resume`.
+- **New run** on a dataset launches `harbor run`. Registry datasets let you pick a published version. **Start run** first checks that Harbor, Docker, the dataset, and the model server are ready, and says what is wrong if they are not. **Start anyway** skips the check. Open an incomplete run to resume it with `harbor jobs resume`.
 - A dataset's **Runs** tab compares its runs. A run with more than one attempt per task shows its pass@k there, and pass@1, pass@k and flaky tasks on its page, where the **Flaky** filter lists tasks that passed some attempts and failed others. Its **Tasks** tab creates tasks, manages `dataset.toml`, and publishes to the Harbor registry.
 
 ## Train a model

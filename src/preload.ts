@@ -23,6 +23,7 @@ const api: HarborApi = {
   getJob: (jobPath) => ipcRenderer.invoke('jobs:detail', jobPath),
   getTrial: (trialPath) => ipcRenderer.invoke('trial:detail', trialPath),
   listRuns: () => ipcRenderer.invoke('runs:list'),
+  checkRun: (request) => ipcRenderer.invoke('runs:check', request),
   startRun: (request) => ipcRenderer.invoke('runs:start', request),
   resumeJob: (jobPath) => ipcRenderer.invoke('runs:resume', jobPath),
   stopRun: (id) => ipcRenderer.invoke('runs:stop', id),

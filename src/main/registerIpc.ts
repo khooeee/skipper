@@ -24,6 +24,7 @@ import { dataRoot, datasetsRoot, settingsPath } from './paths';
 import { EphemeralStore } from './ephemeral';
 import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
+import { checkReady } from './runner/checkReady';
 import { HarborRunner } from './runner/HarborRunner';
 import { registerTaskIpc } from './registerTaskIpc';
 import { readThemeSync, SettingsStore } from './settings';
@@ -42,6 +43,7 @@ export function registerIpc({
   ipcMain.handle('trial:detail', async (_event, trialPath: string) => readTrialDetail(trialPath));
 
   ipcMain.handle('runs:list', () => runner.list());
+  ipcMain.handle('runs:check', (_event, request: RunRequest) => checkReady(request));
   ipcMain.handle('runs:start', async (_event, request: RunRequest) => runner.startRun(request));
   ipcMain.handle('runs:resume', async (_event, jobPath: string) => runner.resumeJob(jobPath));
   ipcMain.handle('runs:stop', async (_event, id: string) => runner.stop(id));

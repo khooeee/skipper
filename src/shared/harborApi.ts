@@ -16,6 +16,8 @@ export interface HarborApi {
   getJob(jobPath: string): Promise<JobDetail>;
   getTrial(trialPath: string): Promise<TrialDetail>;
   listRuns(): Promise<RunState[]>;
+  /** What would stop this run from working. Empty when it is ready. */
+  checkRun(request: RunRequest): Promise<string[]>;
   startRun(request: RunRequest): Promise<RunState>;
   resumeJob(jobPath: string): Promise<RunState>;
   stopRun(id: string): Promise<void>;

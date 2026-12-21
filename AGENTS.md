@@ -22,7 +22,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `assets/` — app icon: `icon.svg` is the source, `icon.png` is the dev Dock icon, `icon.icns` is the packaged icon. The SVG uses lighting filters, so render it with Chromium.
 - `src/main.ts`, `src/main/createWindow.ts`, `src/main/registerIpc.ts`, `src/main/applyDevDockIcon.ts`, `src/main/showTooltipsImmediately.ts`, `src/main/openLinksInBrowser.ts` — Electron entry, window, IPC handlers, dev Dock icon, instant native tooltips, and opening web links in the browser.
 - `src/main/harbor/` — Harbor job discovery and parsers for `config.json`, `result.json`, `lock.json`, trial results, trajectories, and log tails. `deleteJobs.ts` guards and removes job folders.
-- `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management.
+- `src/main/runner/` — `harbor` CLI resolution and `harbor run` / `harbor jobs resume` / ad-hoc CLI process management. `checkReady.ts` is the ready check before a new run: `harbor run --dry-run` plus `checkModel.ts` asking the model server for its models.
 - `src/main/datasets/` — dataset and task discovery under `datasets/` (task.toml/dataset.toml scanning), short-lived `harbor` CLI commands (init/add/remove/sync), and dataset folder deletion (`deleteDataset.ts`, `datasets/` only).
 - `~/skipper/registry/` — tasks downloaded from the registry, one folder per dataset, always the latest version. Kept outside `datasets/` so they are not listed as local datasets.
 - `~/skipper/trainings/` — each training has `training.json`, examples in `data/`, `train.log`, the trained model in `adapters/`, and saved conversations in `chats/`.
@@ -50,7 +50,7 @@ Electron app for running Harbor benchmarks and inspecting saved job results.
 - `src/renderer/features/history/`, `src/shared/pageHistory.ts` — back and forward buttons above every page, their shortcuts, and the list of visited pages. Open pages with `visit` so Back can return.
 - `src/renderer/features/job/` — job header, task table, and trial inspector.
 - `src/renderer/features/trial/` — trajectory, verifier, terminal, and log viewers.
-- `src/renderer/features/run/` — run form, its preset buttons (`RunPresetBar.tsx`; saved presets live in settings as `runPresets`), its dataset version picker, and run status cards.
+- `src/renderer/features/run/` — run form, its preset buttons (`RunPresetBar.tsx`; saved presets live in settings as `runPresets`), its dataset version picker, the Start run button with the ready check's findings (`RunActions.tsx`), and run status cards.
 - `src/renderer/features/training/` — new training page (SFT or RLVR), training page with its loss or reward chart, and testing the result. The sidebar list is `features/sidebar/TrainingList.tsx`.
 - `src/renderer/features/chat/` — the Chats list and model picker on a training, the conversation page and its styles.
 - `src/renderer/features/registry/` — registry dataset browser shown in the run form.
