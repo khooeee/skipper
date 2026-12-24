@@ -1,5 +1,6 @@
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetOrigin } from '../../../shared/datasetOrigin';
+import { explainJobFailure } from '../../../shared/explainJobFailure';
 import { formatDateTime } from '../../../shared/formatDateTime';
 import type { JobSummary } from '../../../shared/jobSummary';
 import { runLabel } from '../../../shared/runLabel';
@@ -45,7 +46,7 @@ export function DatasetRuns({
               {jobs.map((job) => (
                 <tr
                   key={job.path}
-                  onClick={() => onOpenJob(job.path)}
+                  onClick={job.failedAtStartup ? undefined : () => onOpenJob(job.path)}
                 >
                   <td title={job.model ?? undefined}>{job.model ? runLabel(job) : '—'}</td>
                   <td>{job.agent ?? '—'}</td>
@@ -54,7 +55,12 @@ export function DatasetRuns({
                   <td>{job.graded > 0 ? `${Math.round((job.passed / job.graded) * 100)}%` : '—'}</td>
                   <PassAtKCell job={job} />
                   <td>{job.tasks ?? '—'}</td>
-                  <td><span className={`badge status-${job.status}`}>{job.status}</span></td>
+                  <td>
+                    <span className={`badge status-${job.status}`}>{job.failedAtStartup && job.status !== 'running' ? 'failed to start' : job.status}</span>
+                    {job.failedAtStartup && job.status !== 'running' && (
+                      <div className="failure-note">{job.name}: {explainJobFailure(job, null, null)}</div>
+                    )}
+                  </td>
                   <td>{job.costUsd != null ? `$${job.costUsd.toFixed(2)}` : '—'}</td>
                   <td>{formatDateTime(job.startedAt)}</td>
                   <td className="row-actions">

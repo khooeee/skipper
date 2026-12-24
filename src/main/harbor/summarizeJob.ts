@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { stat } from 'node:fs/promises';
 import type { JobStatus } from '../../shared/jobStatus';
 import type { JobSummary } from '../../shared/jobSummary';
 import type { DatasetSource } from '../../shared/datasetSource';
@@ -48,13 +49,52 @@ function datasetSource(config: HarborJobConfig | null): DatasetSource {
   };
 }
 
+/** A folder where Harbor died before writing any configuration, leaving only a log. */
+async function summarizeFailedStart(jobPath: string): Promise<JobSummary | null> {
+  const jobsDir = path.dirname(jobPath);
+  const log = await stat(path.join(jobPath, 'job.log')).catch(() => null);
+  if (!log?.isFile()) return null;
+  const info = await stat(jobPath).catch(() => null);
+  const name = path.basename(jobPath);
+  return {
+    id: name,
+    name,
+    path: jobPath,
+    folder: jobsFolder(jobsDir),
+    jobsDir,
+    dataset: null,
+    source: { name: null, version: null, path: null },
+    agent: null,
+    model: null,
+    startedAt: info ? info.mtime.toISOString() : null,
+    updatedAt: null,
+    finishedAt: null,
+    status: 'incomplete',
+    score: '—',
+    passed: 0,
+    failed: 0,
+    errored: 0,
+    cancelled: 0,
+    pending: 0,
+    total: 0,
+    tasks: null,
+    graded: 0,
+    completed: 0,
+    inputTokens: null,
+    outputTokens: null,
+    costUsd: null,
+    attempts: null,
+    failedAtStartup: true,
+  };
+}
+
 export async function summarizeJobDir(jobPath: string): Promise<JobSummary | null> {
   const [config, result, lock] = await Promise.all([
     readJsonFile<HarborJobConfig>(path.join(jobPath, 'config.json')),
     readJsonFile<HarborJobResult>(path.join(jobPath, 'result.json')),
     readJsonFile<HarborLock>(path.join(jobPath, 'lock.json')),
   ]);
-  if (!config && !result) return null;
+  if (!config && !result) return summarizeFailedStart(jobPath);
 
   const jobsDir = path.dirname(jobPath);
   const stats = result?.stats;

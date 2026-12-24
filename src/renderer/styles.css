@@ -76,6 +76,7 @@ pre {
 .muted { color: var(--muted); }
 .error { color: var(--fail); }
 .warning { color: var(--warn); }
+.failure-note { color: var(--warn); font-size: 12px; margin: 4px 0 0; }
 
 .app { display: grid; height: 100%; }
 .sidebar { background: var(--panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; }

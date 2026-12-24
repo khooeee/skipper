@@ -47,9 +47,11 @@ async function jobDirsIn(jobsDir: string): Promise<string[]> {
     const entries = await readdir(jobsDir, { withFileTypes: true });
     const dirs = await Promise.all(entries.filter((entry) => entry.isDirectory()).map(async (entry) => {
       const jobPath = path.join(jobsDir, entry.name);
-      return (await exists(path.join(jobPath, 'config.json'))) || (await exists(path.join(jobPath, 'result.json')))
-        ? jobPath
-        : null;
+      // A folder with only a log is a run that died before Harbor could configure it.
+      const recognized = (await exists(path.join(jobPath, 'config.json')))
+        || (await exists(path.join(jobPath, 'result.json')))
+        || (await exists(path.join(jobPath, 'job.log')));
+      return recognized ? jobPath : null;
     }));
     return dirs.filter((dir): dir is string => Boolean(dir));
   } catch {
