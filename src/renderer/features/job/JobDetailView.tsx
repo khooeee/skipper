@@ -4,6 +4,7 @@ import type { RunState } from '../../../shared/runState';
 import { TaskTable } from './TaskTable';
 import { TrialInspector } from './TrialInspector';
 import { JobHeader } from './JobHeader';
+import { JobFailureNote } from './JobFailureNote';
 import { InvocationDetails } from './InvocationDetails';
 import { PanelResizer } from '../../PanelResizer';
 import { useInspectorWidth } from '../../useInspectorWidth';
@@ -38,6 +39,7 @@ export function JobDetailView({
         onResume={onResume}
         onStopRun={onStopRun}
       />
+      <JobFailureNote detail={detail} />
       {detail.invocation.length > 0 && <InvocationDetails command={detail.invocation} />}
       <div
         className={`job-body ${selectedTrialPath ? 'with-inspector' : ''}`}

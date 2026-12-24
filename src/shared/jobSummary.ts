@@ -32,4 +32,6 @@ export interface JobSummary {
   costUsd: number | null;
   /** pass@k and flaky tasks; null when each task was tried once. */
   attempts: AttemptStats | null;
+  /** The folder has a log but no configuration: Harbor died before starting the run. */
+  failedAtStartup?: boolean;
 }
