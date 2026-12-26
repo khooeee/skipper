@@ -3,8 +3,10 @@ import { serverArgs } from '../../shared/serverArgs';
 import type { Server } from 'node:http';
 import { SERVED_MODEL_PORT, type ModelVariant, type ServedModel } from '../../shared/servedModel';
 import { tailText } from '../../shared/tailText';
+import type { Device, RemoteJob } from '../../shared/trainingTarget';
 import type { Training } from '../../shared/training';
 import { trainingModelName } from '../../shared/trainingModelName';
+import { dataRoot } from '../paths';
 import { freePort } from './freePort';
 import { spawnTool, type ToolProcess } from './spawnTool';
 import { startModelProxy } from './startModelProxy';
@@ -20,6 +22,15 @@ interface Session {
   ended: string | null;
 }
 
+/** What to start: a training's model, or a Hugging Face model as it is. */
+interface ServeSpec {
+  served: Omit<ServedModel, 'status'>;
+  args: (port: number, apiKey: string) => string[];
+  device: Device;
+  remote?: RemoteJob;
+  cwd: string;
+}
+
 const RETRY_MS = 500;
 const ERROR_CHARS = 600;
 
@@ -29,7 +40,7 @@ function lastOutput(session: Session): string {
   return (output.length < ERROR_CHARS ? output : output.slice(output.indexOf('\n') + 1)).trim();
 }
 
-/** Runs one trained or original model at a time, so a Harbor run can use it. */
+/** Runs one model at a time, so a Harbor run or a chat can use it. */
 export class ModelServer {
   private session: Session | null = null;
 
@@ -42,10 +53,31 @@ export class ModelServer {
     return this.session?.served ?? null;
   }
 
-  async start(training: Training, variant: ModelVariant): Promise<ServedModel> {
+  /** A training's trained model, or the model it started from. */
+  start(training: Training, variant: ModelVariant): Promise<ServedModel> {
+    return this.launch({
+      served: { trainingId: training.id, variant, model: trainingModelName(training, variant) },
+      args: (port, apiKey) => serverArgs(training, variant, port, apiKey),
+      device: training.device ?? 'mac',
+      remote: training.remote,
+      cwd: this.store.dir(training.id),
+    });
+  }
+
+  /** A Hugging Face model on this machine, downloaded the first time, under `model` in saved runs. */
+  startModel(baseModel: string, model: string, device: Device): Promise<ServedModel> {
+    return this.launch({
+      served: { trainingId: null, variant: 'original', model },
+      args: (port, apiKey) => serverArgs({ baseModel, device }, 'original', port, apiKey),
+      device,
+      cwd: dataRoot(),
+    });
+  }
+
+  private async launch(spec: ServeSpec): Promise<ServedModel> {
     this.stop();
     const session: Session = {
-      served: { trainingId: training.id, variant, model: trainingModelName(training, variant), status: 'starting' },
+      served: { ...spec.served, status: 'starting' },
       process: null,
       proxy: null,
       output: '',
@@ -55,12 +87,12 @@ export class ModelServer {
     this.onChanged();
     try {
       const port = await freePort();
-      const apiKey = training.device === 'cuda' ? randomUUID() : '';
+      const apiKey = spec.device === 'cuda' ? randomUUID() : '';
       session.proxy = await startModelProxy(SERVED_MODEL_PORT, port, apiKey);
       session.process = await spawnTool({
-        tunnel: training.remote && { job: training.remote, port },
-        args: serverArgs(training, variant, port, apiKey),
-        cwd: this.store.dir(training.id),
+        tunnel: spec.remote && { job: spec.remote, port },
+        args: spec.args(port, apiKey),
+        cwd: spec.cwd,
         onOutput: (chunk) => {
           session.output = tailText(session.output + chunk, ERROR_CHARS);
         },

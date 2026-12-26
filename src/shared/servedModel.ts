@@ -2,7 +2,8 @@ export type ModelVariant = 'trained' | 'original';
 
 /** A model Skipper is running so it can be tested. */
 export interface ServedModel {
-  trainingId: string;
+  /** Null for a Hugging Face model started for a run. */
+  trainingId: string | null;
   variant: ModelVariant;
   /** As entered in New run. */
   model: string;

@@ -9,8 +9,11 @@ import { checkModel } from './checkModel';
 
 const TIMEOUT_MS = 60_000;
 
-/** What would stop a run from working, empty when it is ready. Harbor checks Docker, the dataset, and the settings. */
-export async function checkReady(request: RunRequest): Promise<string[]> {
+/**
+ * What would stop a run from working, empty when it is ready. Harbor checks Docker, the dataset, and the settings.
+ * A model Skipper starts is not running yet, so `localProblem` says whether Skipper can start it instead.
+ */
+export async function checkReady(request: RunRequest, localProblem: Promise<string | null> | null = null): Promise<string[]> {
   const args = [...harborRunArgs(request, harborJobName(new Date())), '--dry-run'];
   const [dryRun, model] = await Promise.all([
     runHarborCli(args, dataRoot(), {
@@ -18,7 +21,7 @@ export async function checkReady(request: RunRequest): Promise<string[]> {
       env: (base) => ({ ...harborRunEnv(request, base), COLUMNS: '1000' }),
       timeoutMs: TIMEOUT_MS,
     }),
-    checkModel(request),
+    localProblem ?? checkModel(request),
   ]);
   return [dryRunProblem(dryRun), model].filter((problem) => problem !== null);
 }

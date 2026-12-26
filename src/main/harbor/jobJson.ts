@@ -1,6 +1,7 @@
 export interface HarborAgentConfig {
   name?: string;
   model_name?: string;
+  kwargs?: { api_base?: unknown };
 }
 
 export interface HarborDatasetConfig {

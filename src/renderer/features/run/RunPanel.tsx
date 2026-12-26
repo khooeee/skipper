@@ -3,10 +3,14 @@ import type { AppPaths } from '../../../shared/appPaths';
 import type { DatasetGroup } from '../../../shared/datasetGroup';
 import { datasetSlug } from '../../../shared/datasetSlug';
 import { defaultRunTarget } from '../../../shared/defaultRunTarget';
+import { localModelRequest } from '../../../shared/localModelRequest';
 import type { RunPreset } from '../../../shared/runPreset';
 import type { RunRequest } from '../../../shared/runRequest';
 import type { SavedRunPreset } from '../../../shared/savedRunPreset';
+import { SERVED_MODEL_INFO } from '../../../shared/servedModelInfo';
+import { errorText } from '../../errorText';
 import { FilterSelect } from './FilterSelect';
+import { LocalModelNote } from './LocalModelNote';
 import { RunActions, type RunPhase } from './RunActions';
 import { RunPresetBar } from './RunPresetBar';
 import { RunTargetFields } from './RunTargetFields';
@@ -40,6 +44,7 @@ export function RunPanel({
   const [concurrency, setConcurrency] = useState('1');
   const [start] = useState(() => preset ?? savedPresets.find((saved) => saved.isDefault));
   const [agent, setAgent] = useState(start?.agent ?? 'terminus-2');
+  const [local, setLocal] = useState(start?.local === true);
   const [model, setModel] = useState(start?.model ?? '');
   const [apiBase, setApiBase] = useState(start?.apiBase ?? '');
   const [apiKey, setApiKey] = useState('dummy');
@@ -74,9 +79,15 @@ export function RunPanel({
 
   const loadPreset = (picked: RunPreset) => {
     setAgent(picked.agent);
+    setLocal(picked.local === true);
     setModel(picked.model);
     setApiBase(picked.apiBase);
     setModelInfo(picked.modelInfo);
+  };
+
+  const toggleLocal = (next: boolean) => {
+    setLocal(next);
+    if (next && !modelInfo.trim()) setModelInfo(SERVED_MODEL_INFO);
   };
 
   const pickJobsDir = async () => {
@@ -98,6 +109,12 @@ export function RunPanel({
     } catch {
       return setError('model_info must be valid JSON.');
     }
+    let modelSettings: Pick<RunRequest, 'model' | 'apiBase' | 'apiKey' | 'localModel'>;
+    try {
+      modelSettings = local ? localModelRequest(model) : { model, apiBase, apiKey };
+    } catch (err) {
+      return setError(errorText(err));
+    }
     const request: RunRequest = {
       mode,
       dataset: mode === 'dataset' ? dataset.trim() : '',
@@ -106,9 +123,7 @@ export function RunPanel({
       attempts: Math.max(1, Number.parseInt(attempts, 10) || 1),
       concurrency: Number.parseInt(concurrency, 10) || 1,
       agent,
-      model,
-      apiBase,
-      apiKey,
+      ...modelSettings,
       modelInfo,
       dockerPlatform,
       jobsDir: jobsDir.trim(),
@@ -139,18 +154,25 @@ export function RunPanel({
           <legend>Agent and model</legend>
           <RunPresetBar
             saved={savedPresets}
-            current={{ agent, model, apiBase, modelInfo }}
+            current={{ agent, model, apiBase, modelInfo, ...(local ? { local: true } : {}) }}
             onLoad={loadPreset}
             onSave={onSavePresets}
           />
           <div className="field-row">
             <FilterSelect label="Agent" filterLabel="Filter agents" options={AGENT_OPTIONS} value={agent} onChange={setAgent} />
-            <label>Model<input value={model} onChange={(event) => setModel(event.target.value)} /></label>
+            <label>{local ? 'Hugging Face model' : 'Model'}
+              <input value={model} list={local ? LocalModelNote.listId : undefined} placeholder={local ? 'org/name' : undefined} onChange={(event) => setModel(event.target.value)} />
+            </label>
           </div>
-          <div className="field-row">
-            <label>API base<input value={apiBase} onChange={(event) => setApiBase(event.target.value)} /></label>
-            <label>API key<input value={apiKey} onChange={(event) => setApiKey(event.target.value)} /></label>
-          </div>
+          <label className="checkbox" title="Instead of a model server you run, Skipper starts the model on this machine for the run.">
+            <input type="checkbox" checked={local} onChange={(event) => toggleLocal(event.target.checked)} /> Start the model in Skipper
+          </label>
+          {local ? <LocalModelNote /> : (
+            <div className="field-row">
+              <label>API base<input value={apiBase} onChange={(event) => setApiBase(event.target.value)} /></label>
+              <label>API key<input value={apiKey} onChange={(event) => setApiKey(event.target.value)} /></label>
+            </div>
+          )}
           <label>model_info<textarea value={modelInfo} onChange={(event) => setModelInfo(event.target.value)} rows={3} /></label>
         </fieldset>
         <fieldset className="form-section">
