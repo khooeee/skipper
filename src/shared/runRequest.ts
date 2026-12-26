@@ -13,4 +13,6 @@ export interface RunRequest {
   modelInfo: string;
   dockerPlatform: boolean;
   jobsDir: string;
+  /** A Hugging Face model, as `org/name`, that Skipper starts on this machine for the run and stops afterwards. */
+  localModel?: string;
 }

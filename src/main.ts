@@ -42,8 +42,8 @@ if (!app.requestSingleInstanceLock()) {
     applyDevDockIcon();
     showTooltipsImmediately();
     prepareDataFolder();
-    registerIpc({ settings, ephemeral, runner });
-    registerTrainingIpc({ store: trainings, trainer, modelServer, runner, notifyChanged: notifyTrainingChanged });
+    const localModels = registerTrainingIpc({ store: trainings, trainer, modelServer, runner, notifyChanged: notifyTrainingChanged });
+    registerIpc({ settings, ephemeral, runner, localModels });
     mainWindow = createWindow();
     mainWindow.on('closed', () => {
       mainWindow = null;

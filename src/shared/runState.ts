@@ -19,4 +19,6 @@ export interface RunState {
   /** Null for resumed jobs and CLI commands. */
   source: DatasetSource | null;
   error: string | null;
+  /** The model Skipper started for this run, if any. */
+  localModel?: string;
 }

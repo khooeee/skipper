@@ -3,7 +3,6 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import type { AppSettings } from '../shared/settings';
 import type { EphemeralState } from '../shared/ephemeral';
-import type { RunRequest } from '../shared/runRequest';
 import type { InitRequest } from '../shared/dataset';
 import { isInside } from '../shared/isInside';
 import {
@@ -24,8 +23,9 @@ import { dataRoot, datasetsRoot, settingsPath } from './paths';
 import { EphemeralStore } from './ephemeral';
 import { fetchDatasetVersions } from './registry/fetchDatasetVersions';
 import { listRegistryDatasets } from './registry/listRegistryDatasets';
-import { checkReady } from './runner/checkReady';
 import { HarborRunner } from './runner/HarborRunner';
+import { registerRunIpc } from './runner/registerRunIpc';
+import type { LocalModelRuns } from './training/localModelRuns';
 import { registerTaskIpc } from './registerTaskIpc';
 import { readThemeSync, SettingsStore } from './settings';
 
@@ -33,20 +33,18 @@ export function registerIpc({
   settings,
   ephemeral,
   runner,
+  localModels,
 }: {
   settings: SettingsStore;
   ephemeral: EphemeralStore;
   runner: HarborRunner;
+  localModels: LocalModelRuns;
 }): void {
   ipcMain.handle('jobs:list', async () => listJobs((await settings.get()).jobDirs));
   ipcMain.handle('jobs:detail', async (_event, jobPath: string) => readJobDetail(jobPath));
   ipcMain.handle('trial:detail', async (_event, trialPath: string) => readTrialDetail(trialPath));
 
-  ipcMain.handle('runs:list', () => runner.list());
-  ipcMain.handle('runs:check', (_event, request: RunRequest) => checkReady(request));
-  ipcMain.handle('runs:start', async (_event, request: RunRequest) => runner.startRun(request));
-  ipcMain.handle('runs:resume', async (_event, jobPath: string) => runner.resumeJob(jobPath));
-  ipcMain.handle('runs:stop', async (_event, id: string) => runner.stop(id));
+  registerRunIpc(runner, localModels);
 
   const reportDeleteError = async (error: unknown) => {
     await dialog.showMessageBox({

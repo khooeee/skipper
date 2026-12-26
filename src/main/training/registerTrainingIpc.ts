@@ -5,6 +5,7 @@ import { registerChatIpc } from '../chat/registerChatIpc';
 import type { HarborRunner } from '../runner/HarborRunner';
 import { isPortOpen } from './isPortOpen';
 import { localDevice } from './localDevice';
+import { localModelRuns, type LocalModelRuns } from './localModelRuns';
 import type { ModelServer } from './ModelServer';
 import { readTrainingRun } from './readTrainingRun';
 import type { TrainingRunner } from './TrainingRunner';
@@ -25,9 +26,10 @@ export function registerTrainingIpc({
   modelServer: ModelServer;
   runner: HarborRunner;
   notifyChanged: () => void;
-}): void {
+}): LocalModelRuns {
   const assertNotTesting = () => {
-    const testing = runner.list().some((run) => run.status === 'running' && run.command.includes(`api_base=${SERVED_MODEL_API_BASE}`));
+    const testing = runner.list().some((run) =>
+      run.status === 'running' && (run.localModel != null || run.command.includes(`api_base=${SERVED_MODEL_API_BASE}`)));
     if (testing) throw new Error('A run is still testing a model. Stop it or wait for it to finish.');
   };
   const chats = registerChatIpc(store, modelServer, assertNotTesting);
@@ -88,12 +90,15 @@ export function registerTrainingIpc({
     }
   });
 
-  const startModel = async (id: string, variant: ModelVariant) => {
-    if (variant !== 'trained' && variant !== 'original') throw new Error('Unknown model.');
+  const assertModelFree = async () => {
     if (trainer.isRunning() || (await store.list()).some((item) => item.remote && item.status === 'running')) {
       throw new Error('A training is running. Stop it or wait for it to finish.');
     }
     assertModelIdle();
+  };
+  const startModel = async (id: string, variant: ModelVariant) => {
+    if (variant !== 'trained' && variant !== 'original') throw new Error('Unknown model.');
+    await assertModelFree();
     const training = await store.read(id);
     if (!training) throw new Error('This training is no longer on disk.');
     if (training.remote) {
@@ -126,4 +131,5 @@ export function registerTrainingIpc({
     assertModelIdle();
     modelServer.stop();
   });
+  return localModelRuns(modelServer, assertModelFree);
 }

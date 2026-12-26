@@ -19,6 +19,7 @@ export function parseRunPresets(value: unknown): SavedRunPreset[] {
       model: record.model as string,
       apiBase: record.apiBase as string,
       modelInfo: record.modelInfo as string,
+      ...(record.local === true ? { local: true } : {}),
       ...(isDefault ? { isDefault: true as const } : {}),
     });
   }

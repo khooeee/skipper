@@ -77,7 +77,7 @@ export function RunPresetBar({
       {saved.map((preset) => (
         <button
           key={preset.name}
-          title={`${preset.model} at ${preset.apiBase}${preset.isDefault ? '\nNew runs start with this preset.' : ''}\nRight-click to update, rename, or delete.`}
+          title={`${preset.local ? `${preset.model}, started by Skipper` : `${preset.model} at ${preset.apiBase}`}${preset.isDefault ? '\nNew runs start with this preset.' : ''}\nRight-click to update, rename, or delete.`}
           onClick={() => onLoad(preset)}
           onContextMenu={(event) => openMenu(event, menuItems(preset))}
         >
