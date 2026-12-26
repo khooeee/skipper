@@ -7,6 +7,7 @@ import { runLabel } from '../../../shared/runLabel';
 import { RunStatusCard } from '../run/RunStatusCard';
 import { useDatasetVersions } from '../run/useDatasetVersions';
 import { PassAtKCell } from './PassAtKCell';
+import { PassRateCell } from './PassRateCell';
 import { RunVersionCell } from './RunVersionCell';
 
 /** The Harbor Hub name (`org/name`) of a registry dataset, or null. */
@@ -52,7 +53,7 @@ export function DatasetRuns({
                   <td>{job.agent ?? '—'}</td>
                   <RunVersionCell source={job.source} versions={versions} />
                   <td>{job.score}</td>
-                  <td>{job.graded > 0 ? `${Math.round((job.passed / job.graded) * 100)}%` : '—'}</td>
+                  <PassRateCell job={job} />
                   <PassAtKCell job={job} />
                   <td>{job.tasks ?? '—'}</td>
                   <td>

@@ -167,6 +167,8 @@ body.resizing { cursor: col-resize; user-select: none; }
 .status-running { color: var(--accent); border-color: var(--accent); }
 .status-pending { color: var(--muted); }
 .badge.status-stopped, .dot.status-stopped { color: var(--warn); border-color: var(--warn); }
+.badge.small-sample { margin-left: 6px; color: var(--warn); border-color: var(--warn); }
+.score-note { color: var(--muted); font-size: 12px; margin-top: 2px; }
 
 .job-detail { padding: 18px; display: grid; gap: 14px; align-content: start; }
 .job-header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }

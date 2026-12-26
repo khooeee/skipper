@@ -4,6 +4,7 @@ import type { JobDetail } from '../../../shared/jobDetail';
 import { runLabel } from '../../../shared/runLabel';
 import type { RunState } from '../../../shared/runState';
 import { AttemptSummary } from './AttemptSummary';
+import { PassRateSummary } from './PassRateSummary';
 
 export function JobHeader({
   detail,
@@ -34,6 +35,7 @@ export function JobHeader({
       <div className="score-block">
         <span className="score">{detail.score}</span>
         <span className="muted">{detail.passed} passed · {detail.failed} failed · {detail.errored} errored · {detail.cancelled} cancelled · {detail.pending} pending</span>
+        <PassRateSummary job={detail} />
         {detail.attempts && <AttemptSummary stats={detail.attempts} />}
         <span className="muted">{formatTokens(detail.inputTokens)} in · {formatTokens(detail.outputTokens)} out{detail.costUsd != null ? ` · $${detail.costUsd.toFixed(4)}` : ''}</span>
       </div>
