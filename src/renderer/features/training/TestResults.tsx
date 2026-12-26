@@ -1,12 +1,18 @@
+import { describePassRate } from '../../../shared/describePassRate';
+import { honestPassRate } from '../../../shared/honestPassRate';
 import type { JobSummary } from '../../../shared/jobSummary';
 import type { TestResult } from '../../../shared/testResults';
 
 function Score({ job, onOpenJob }: { job: JobSummary | null; onOpenJob: (path: string) => void }) {
   if (!job) return <span className="muted">Not tested</span>;
+  const score = honestPassRate(job);
   return (
-    <button className="link" title="Open this run" onClick={() => onOpenJob(job.path)}>
-      {job.passed} / {job.graded} ({Math.round((job.passed / job.graded) * 100)}%)
-    </button>
+    <>
+      <button className="link" title="Open this run" onClick={() => onOpenJob(job.path)}>
+        {job.passed} / {job.graded} ({Math.round((job.passed / job.graded) * 100)}%)
+      </button>
+      {score?.smallSample && <span className="badge small-sample" title={describePassRate(score)}>small sample</span>}
+    </>
   );
 }
 
